@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="te" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mana Rythu — Farmer Calculator (మన రైతు)</title>
+  <meta name="description" content="Smart, practical agricultural & financial calculator for Indian farmers. Calculate tractor rentals, land measurements, crop values, loans, and more offline.">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2e7d32">
+  <link rel="stylesheet" href="./css/styles.css?v=3.0">
+</head>
+<body>
+
+  <!-- Top App Navigation Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="header-left-group">
+        <!-- Left Side Three Dots Menu Button (⋮) -->
+        <button class="btn-drawer-toggle" id="openDrawerBtn" title="Menu & Options" aria-label="Menu">
+          <span class="drawer-hamburger-icon" style="font-size:1.4rem; font-weight:900; line-height:1;">⋮</span>
+        </button>
+
+        <div class="brand-wrapper" id="brandHomeBtn">
+          <div class="brand-icon">🌾</div>
+          <div class="brand-info">
+            <h1 data-i18n="app_title">మన రైతు</h1>
+            <p data-i18n="app_subtitle">రైతు కాలిక్యులేటర్</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Language Switcher -->
+        <button class="btn-control" id="langToggleBtn" title="Switch Language">
+          🌐 <span id="currentLangLabel">English</span>
+        </button>
+
+        <!-- Dark/Light Mode Switcher -->
+        <button class="btn-control" id="themeToggleBtn" title="Toggle Theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+
+        <!-- History Button with Badge -->
+        <button class="btn-control" id="historyModalBtn">
+          📋 <span data-i18n="history">చరిత్ర</span> <span class="badge" id="historyCountBadge">0</span>
+        </button>
+
+        <!-- User Login / Profile Button -->
+        <div class="user-auth-wrapper" id="userAuthWrapper">
+          <button class="btn-control btn-user-login" id="loginHeaderBtn" title="Farmer Login">
+            <span id="userBtnIcon">👤</span> <span id="loginBtnLabel" data-i18n="login">లాగిన్</span>
+          </button>
+          <!-- Logged In Dropdown Menu -->
+          <div class="user-dropdown-menu" id="userDropdownMenu" style="display:none;">
+            <div class="user-dropdown-header">
+              <div class="user-avatar-badge">🌾</div>
+              <div class="user-details-text">
+                <div class="user-phone-num" id="userPhoneDisplay">+91 XXXXX XXXXX</div>
+                <div class="user-status-pill" data-i18n="verified_farmer">ధృవీకరించబడిన రైతు</div>
+              </div>
+            </div>
+            <div class="dropdown-sep"></div>
+            <button class="dropdown-item-btn" id="logoutBtn" style="color:var(--danger);">
+              🚪 <span data-i18n="logout">లాగ్ అవుట్</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner with Crop Showcase & Live Search -->
+  <section class="hero-banner" id="heroBanner">
+    <div class="hero-inner">
+      <div class="hero-text-col">
+        <div class="hero-badge">🌾 <span id="heroBadgeText">100% ఉచితం & ఆఫ్‌లైన్ రైతు కాలిక్యులేటర్</span></div>
+        <h2 id="heroHeadline">రైతు సోదరుల కోసం ఆధునిక కాలిక్యులేటర్</h2>
+        <p id="heroSubtext">ట్రాక్టర్ అద్దెలు, భూమి కొలతలు, పంట ధరలు, మరియు వడ్డీ లెక్కలు క్షణాల్లో సులభంగా!</p>
+        <div class="search-box-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="calcSearchInput" class="search-input" placeholder="కాలిక్యులేటర్ శోధించండి (ట్రాక్టర్, భూమి, వడ్డీ)..." autocomplete="off">
+        </div>
+      </div>
+      <div class="hero-image-wrapper">
+        <div class="hero-image-card">
+          <img src="./images/hero-crop.jpg?v=clean" alt="Mana Rythu Crop Harvest" class="hero-crop-img">
+          <div class="hero-img-badge">
+            <span class="hero-img-tag">🌾 మన పంట • మన రైతు</span>
+            <span class="hero-img-sub">రైతు సంక్షేమమే మా లక్ష్యం</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main View Container -->
+  <main class="main-content">
+
+    <!-- Category Tabs Bar -->
+    <div class="tabs-bar" id="categoryTabs">
+      <button class="tab-btn active" data-cat="all" data-i18n="tab_all">అన్ని సాధనాలు</button>
+      <button class="tab-btn" data-cat="agri" data-i18n="tab_agri">వ్యవసాయం</button>
+      <button class="tab-btn" data-cat="land" data-i18n="tab_land">భూమి & కొలతలు</button>
+      <button class="tab-btn" data-cat="finance" data-i18n="tab_finance">ఆర్థిక లెక్కలు</button>
+    </div>
+
+    <!-- Home View: Grid of All 9 Calculators -->
+    <section class="view-container active" id="homeView">
+      <div class="calc-grid" id="calcGridContainer">
+        <!-- Cards injected dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- 1. Tractor Rental Detail View -->
+    <section class="view-container" id="view-tractor">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">🚜 <span data-i18n="calc_tractor_title">ట్రాక్టర్ అద్దె లెక్క</span></h2>
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="tracModeDuration" data-i18n="duration_mode">సమయం ప్రకారం</button>
+            <button class="mode-btn" id="tracModeMeter" data-i18n="meter_mode">మీటర్ రీడింగ్</button>
+          </div>
+
+          <!-- Duration Inputs -->
+          <div id="tracDurationGroup" class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="hours">గంటలు</label>
+              <input type="number" id="tracHours" class="form-control" value="2" min="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="minutes">నిమిషాలు</label>
+              <input type="number" id="tracMinutes" class="form-control" value="30" min="0" max="59">
+            </div>
+          </div>
+
+          <!-- Meter Inputs -->
+          <div id="tracMeterGroup" class="form-grid" style="display: none;">
+            <div class="form-group">
+              <label class="form-label" data-i18n="start_meter">ప్రారంభ మీటర్ రీడింగ్</label>
+              <input type="number" step="0.1" id="tracStartMeter" class="form-control" value="100.0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="end_meter">ముగింపు మీటర్ రీడింగ్</label>
+              <input type="number" step="0.1" id="tracEndMeter" class="form-control" value="103.5">
+            </div>
+          </div>
+
+          <!-- Financial Details -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="rate_per_hour">గంటకు ధర (₹)</label>
+              <input type="number" id="tracRate" class="form-control" value="1000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="advance_paid">ఇచ్చిన అడ్వాన్స్ (₹)</label>
+              <input type="number" id="tracAdvance" class="form-control" value="500">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="extra_charges">అదనపు ఖర్చులు / డీజిల్ (₹)</label>
+              <input type="number" id="tracExtra" class="form-control" value="100">
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="result-card" id="tracResultCard">
+          <div class="result-hero">
+            <div class="result-hero-label" data-i18n="net_payable">చెల్లించవలసిన నికర మొత్తం</div>
+            <div class="result-hero-value" id="tracResNet">₹2,100.00</div>
+            <div id="tracResDurationSub">2.50 గంటలు</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">పని చేసిన సమయం</span><span class="breakdown-val" id="tracResTime">2h 30m</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">మొత్తం అద్దె</span><span class="breakdown-val" id="tracResBase">₹2,500.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">అదనపు ఖర్చులు</span><span class="breakdown-val" id="tracResExtra">+ ₹100.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">అడ్వాన్స్ మినహాయింపు</span><span class="breakdown-val" id="tracResAdv">- ₹500.00</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="tracSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="tracWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="tracShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Land Measurement Converter Detail View -->
+    <section class="view-container" id="view-land">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">📐 <span data-i18n="calc_land_title">భూమి కొలతలు మార్పిడి</span></h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="enter_value">విలువను నమోదు చేయండి</label>
+              <input type="number" step="0.01" id="landInputVal" class="form-control" value="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="select_from_unit">కొలత ప్రమాణం</label>
+              <select id="landFromUnit" class="form-control">
+                <option value="acres">ఎకరాలు (Acres)</option>
+                <option value="guntas">గుంటలు (Guntas - 40/Acre)</option>
+                <option value="cents">సెంట్లు (Cents - 100/Acre)</option>
+                <option value="bigha">బిఘా (Bigha)</option>
+                <option value="sq_yards">చదరపు గజాలు (Gaj / Sq.Yards)</option>
+                <option value="sq_feet">చదరపు అడుగులు (Sq.Feet)</option>
+              </select>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px dashed var(--border-subtle); margin:1.5rem 0;">
+
+          <!-- Length x Width Area Calc -->
+          <h3 style="font-size:1rem; font-weight:700; margin-bottom:1rem; color:var(--text-main);" data-i18n="calc_from_dimensions">
+            భూమి కొలతల ప్రకారం లెక్కించండి (పొడవు × వెడల్పు)
+          </h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="length">పొడవు</label>
+              <input type="number" id="landDimLength" class="form-control" placeholder="100">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="width">వెడల్పు</label>
+              <input type="number" id="landDimWidth" class="form-control" placeholder="200">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">యూనిట్</label>
+              <select id="landDimUnit" class="form-control">
+                <option value="feet">అడుగులు (Feet)</option>
+                <option value="yards">గజాలు (Yards)</option>
+                <option value="meters">మీటర్లు (Meters)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Converted Results Card -->
+        <div class="result-card">
+          <div class="result-hero" style="background: linear-gradient(135deg, #15803d, #16a34a);">
+            <div class="result-hero-label">ఎకరాలు (Acres)</div>
+            <div class="result-hero-value" id="landResAcres">1.0000</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">గుంటలు (Guntas)</span><span class="breakdown-val" id="landResGuntas">40.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">సెంట్లు (Cents)</span><span class="breakdown-val" id="landResCents">100.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">బిఘా (Bigha)</span><span class="breakdown-val" id="landResBigha">1.613</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">చదరపు గజాలు (Gaj)</span><span class="breakdown-val" id="landResYards">4,840.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">చదరపు అడుగులు (Sq.Ft)</span><span class="breakdown-val" id="landResFeet">43,560.00</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="landSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="landWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="landShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. JCB & Heavy Machinery Detail View -->
+    <section class="view-container" id="view-jcb">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">🏗️ <span data-i18n="calc_jcb_title">జేసీబీ & యంత్రాల అద్దె</span></h2>
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="jcbModeHourly">గంటల ప్రకారం (Hourly)</button>
+            <button class="mode-btn" id="jcbModeDaily">రోజువారీ (Daily)</button>
+          </div>
+          <div id="jcbHourlyGroup" class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="hours">గంటలు</label>
+              <input type="number" id="jcbHours" class="form-control" value="3">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="minutes">నిమిషాలు</label>
+              <input type="number" id="jcbMinutes" class="form-control" value="0">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="rate_per_hour">గంటకు రేటు (₹)</label>
+              <input type="number" id="jcbHourlyRate" class="form-control" value="1200">
+            </div>
+          </div>
+          <div id="jcbDailyGroup" class="form-grid" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">రోజుల సంఖ్య</label>
+              <input type="number" id="jcbDays" class="form-control" value="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label">రోజుకు రేటు (₹)</label>
+              <input type="number" id="jcbDailyRate" class="form-control" value="9000">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="advance_paid">ఇచ్చిన అడ్వాన్స్ (₹)</label>
+              <input type="number" id="jcbAdvance" class="form-control" value="1000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">డీజిల్ ఖర్చులు (₹)</label>
+              <input type="number" id="jcbFuel" class="form-control" value="500">
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero" style="background: linear-gradient(135deg, #d97706, #b45309);">
+            <div class="result-hero-label" data-i18n="net_payable">చెల్లించవలసిన నికర మొత్తం</div>
+            <div class="result-hero-value" id="jcbResNet">₹3,100.00</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">సమయం / పని</span><span class="breakdown-val" id="jcbResDuration">3 hrs</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">అద్దె మొత్తం</span><span class="breakdown-val" id="jcbResBase">₹3,600.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">డీజిల్ ఖర్చు</span><span class="breakdown-val" id="jcbResFuel">+ ₹500.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">అడ్వాన్స్</span><span class="breakdown-val" id="jcbResAdv">- ₹1,000.00</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="jcbSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="jcbWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="jcbShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Tractor Area Billing Detail View -->
+    <section class="view-container" id="view-tractor-area">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">🌾 <span data-i18n="calc_tractor_area_title">ట్రాక్టర్ విస్తీర్ణం లెక్క</span></h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="acres">ఎకరాలు</label>
+              <input type="number" id="tracAreaAcres" class="form-control" value="2">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="guntas">గుంటలు (40 = 1 ఎకరం)</label>
+              <input type="number" id="tracAreaGuntas" class="form-control" value="20">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="rate_per_acre">ఎకరానికి రేటు (₹)</label>
+              <input type="number" id="tracAreaRate" class="form-control" value="2000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="advance_paid">అడ్వాన్స్ (₹)</label>
+              <input type="number" id="tracAreaAdv" class="form-control" value="1000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">అదనపు ఖర్చులు (₹)</label>
+              <input type="number" id="tracAreaExt" class="form-control" value="200">
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero">
+            <div class="result-hero-label" data-i18n="net_payable">చెల్లించవలసిన నికర మొత్తం</div>
+            <div class="result-hero-value" id="tracAreaResNet">₹4,200.00</div>
+            <div id="tracAreaResTotalAcres">మొత్తం: 2.500 ఎకరాలు</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">విస్తీర్ణం ఖర్చు</span><span class="breakdown-val" id="tracAreaResBase">₹5,000.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">అదనపు ఖర్చులు</span><span class="breakdown-val" id="tracAreaResExt">+ ₹200.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">అడ్వాన్స్</span><span class="breakdown-val" id="tracAreaResAdv">- ₹1,000.00</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="tracAreaSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="tracAreaWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="tracAreaShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Crop Value & Yield Detail View -->
+    <section class="view-container" id="view-crop">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">🌾 <span data-i18n="calc_crop_title">పంట విలువ & దిగుబడి</span></h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="number_of_bags">మొత్తం బస్తాల సంఖ్య</label>
+              <input type="number" id="cropBags" class="form-control" value="50">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="weight_per_bag">బస్తా బరువు (కిలోలు)</label>
+              <input type="number" step="0.5" id="cropWeightBag" class="form-control" value="70">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="deduction_per_bag">బస్తాకు తరుగు (కిలోలు)</label>
+              <input type="number" step="0.1" id="cropDeductionBag" class="form-control" value="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="price_per_quintal">క్వింటా ధర (100 కేజీలు) (₹)</label>
+              <input type="number" id="cropPriceQuintal" class="form-control" value="2200">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="other_deductions">రవాణా / మండి ఖర్చులు (₹)</label>
+              <input type="number" id="cropOtherDed" class="form-control" value="500">
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero" style="background: linear-gradient(135deg, #15803d, #047857);">
+            <div class="result-hero-label" data-i18n="estimated_revenue">అంచనా పంట రాబడి</div>
+            <div class="result-hero-value" id="cropResRevenue">₹75,400.00</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">స్థూల బరువు</span><span class="breakdown-val" id="cropResGross">3,500.00 kg</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">మొత్తం తరుగు</span><span class="breakdown-val" id="cropResWastage">- 50.00 kg</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">నికర బరువు</span><span class="breakdown-val" id="cropResNetKg">3,450.00 kg</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">మొత్తం క్వింటాళ్లు</span><span class="breakdown-val" id="cropResQuintals">34.50 క్వింటాళ్లు</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">ఇతర మినహాయింపులు</span><span class="breakdown-val" id="cropResDed">- ₹500.00</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="cropSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="cropWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="cropShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Bag Weight Calculator Detail View -->
+    <section class="view-container" id="view-bag-weight">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">⚖️ <span data-i18n="calc_bag_weight_title">బస్తాల బరువు లెక్క</span></h2>
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="bagModeEqual" data-i18n="equal_mode">అన్ని బస్తాలు ఒకే బరువు</button>
+            <button class="mode-btn" id="bagModeVaried" data-i18n="varied_mode">వేర్వేరు బరువులు</button>
+          </div>
+
+          <!-- Equal Mode -->
+          <div id="bagEqualGroup" class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="number_of_bags">బస్తాల సంఖ్య</label>
+              <input type="number" id="bagEqCount" class="form-control" value="25">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="weight_per_bag">ఒక్కో బస్తా బరువు (కిలోలు)</label>
+              <input type="number" step="0.1" id="bagEqWeight" class="form-control" value="75.5">
+            </div>
+          </div>
+
+          <!-- Varied Mode -->
+          <div id="bagVariedGroup" style="display: none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+              <span class="form-label">ఒక్కో బస్తా బరువు నమోదు చేయండి</span>
+              <button class="btn-control" id="addBagRowBtn" style="color:var(--primary); font-weight:700;">+ బస్తా జోడించు</button>
+            </div>
+            <div id="bagRowsList" style="display:flex; flex-direction:column; gap:0.5rem; max-height:280px; overflow-y:auto;">
+              <!-- Dynamic rows injected here -->
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+            <div class="result-hero-label">మొత్తం బరువు (Total Weight)</div>
+            <div class="result-hero-value" id="bagResTotalWeight">1,887.50 kg</div>
+            <div id="bagResQuintals">18.88 క్వింటాళ్లు</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">బస్తాల సంఖ్య</span><span class="breakdown-val" id="bagResCount">25</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">సగటు బస్తా బరువు</span><span class="breakdown-val" id="bagResAvg">75.50 kg</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="bagSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="bagWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="bagShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Interest Calculator Detail View -->
+    <section class="view-container" id="view-interest">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">💰 <span data-i18n="calc_interest_title">వడ్డీ లెక్క (గ్రామీణ వడ్డీ)</span></h2>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="principal_amount">అసలు మొత్తం (₹)</label>
+              <input type="number" id="intPrincipal" class="form-control" value="100000">
+            </div>
+
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="interest_type">వడ్డీ రకం</label>
+              <select id="intType" class="form-control">
+                <option value="village">గ్రామీణ వడ్డీ (నూటికి రూపాయల చొప్పున / నెలకు)</option>
+                <option value="simple">సాధారణ వార్షిక వడ్డీ (% సంవత్సరానికి)</option>
+                <option value="compound">చక్రవడ్డీ (బ్యాంకు / పోస్టాఫీసు)</option>
+              </select>
+            </div>
+
+            <!-- Village Rate -->
+            <div class="form-group full-width" id="intVillageRateGroup">
+              <label class="form-label" data-i18n="rupee_rate">వడ్డీ రేటు (నూటికి నెలకు రూపాయలు, ఉదా: 2)</label>
+              <input type="number" step="0.25" id="intRupeeRate" class="form-control" value="2.0">
+            </div>
+
+            <!-- Annual Rate -->
+            <div class="form-group full-width" id="intAnnualRateGroup" style="display:none;">
+              <label class="form-label" data-i18n="annual_rate">వార్షిక వడ్డీ శాతం (% per Year)</label>
+              <input type="number" step="0.1" id="intAnnualRate" class="form-control" value="12.0">
+            </div>
+
+            <!-- Duration Mode -->
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="time_period_type">కాలవ్యవధి పద్ధతి</label>
+              <select id="intDurationType" class="form-control">
+                <option value="months">సంవత్సరాలు & నెలల ప్రకారం</option>
+                <option value="dates">తేదీల ప్రకారం (ఖచ్చితమైన క్యాలెండర్)</option>
+              </select>
+            </div>
+
+            <div id="intDatesGroup" class="form-grid full-width" style="display:none;">
+              <div class="form-group">
+                <label class="form-label" data-i18n="start_date">అప్పు తీసుకున్న తేదీ</label>
+                <input type="date" id="intStartDate" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="end_date">చెల్లింపు తేదీ</label>
+                <input type="date" id="intEndDate" class="form-control">
+              </div>
+            </div>
+
+            <div id="intMonthsGroup" class="form-grid full-width">
+              <div class="form-group">
+                <label class="form-label" data-i18n="duration_years">సంవత్సరాలు</label>
+                <input type="number" id="intYears" class="form-control" value="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="duration_months">నెలలు</label>
+                <input type="number" id="intMonths" class="form-control" value="6">
+              </div>
+              <div class="form-group">
+                <label class="form-label" data-i18n="duration_days">రోజులు</label>
+                <input type="number" id="intDays" class="form-control" value="0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">
+            <div class="result-hero-label" data-i18n="total_amount">మొత్తం చెల్లింపు (అసలు + వడ్డీ)</div>
+            <div class="result-hero-value" id="intResTotal">₹1,36,000.00</div>
+            <div id="intResDuration">18.0 నెలలు (1.50 సం)</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">అసలు మొత్తం</span><span class="breakdown-val" id="intResPrincipal">₹1,00,000.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">మొత్తం వడ్డీ</span><span class="breakdown-val" id="intResInterest" style="color:var(--accent-gold);">₹36,000.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">సాలీనా వడ్డీ రేటు</span><span class="breakdown-val" id="intResRate">24.00%</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="intSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="intWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="intShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Loan EMI Detail View -->
+    <section class="view-container" id="view-emi">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">🏦 <span data-i18n="calc_emi_title">రుణం EMI లెక్క</span></h2>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="loan_amount">రుణం మొత్తం (₹)</label>
+              <input type="number" id="emiLoanAmount" class="form-control" value="200000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="annual_rate">వార్షిక వడ్డీ రేటు (%)</label>
+              <input type="number" step="0.1" id="emiRate" class="form-control" value="10.5">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="loan_tenure_months">వాయిదాల సంఖ్య (నెలలు)</label>
+              <input type="number" id="emiTenure" class="form-control" value="24">
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero" style="background: linear-gradient(135deg, #0f766e, #115e59);">
+            <div class="result-hero-label" data-i18n="monthly_emi">నెలవారీ EMI (వాయిదా)</div>
+            <div class="result-hero-value" id="emiResMonthly">₹9,274.00</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">అసలు లోన్ మొత్తం</span><span class="breakdown-val" id="emiResPrincipal">₹2,00,000.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">మొత్తం వడ్డీ</span><span class="breakdown-val" id="emiResInterest">₹22,576.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">మొత్తం చెల్లింపు</span><span class="breakdown-val" id="emiResTotal">₹2,22,576.00</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="emiSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="emiWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="emiShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. SIP & Kisan Savings Detail View -->
+    <section class="view-container" id="view-sip">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">📈 <span data-i18n="calc_sip_title">కిసాన్ పొదుపు / SIP</span></h2>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="monthly_investment">నెలవారీ పొదుపు మొత్తం (₹)</label>
+              <input type="number" id="sipAmount" class="form-control" value="3000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="expected_return">అంచనా వార్షిక రాబడి (%)</label>
+              <input type="number" step="0.1" id="sipRate" class="form-control" value="12">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="investment_period">పొదుపు కాలం (సంవత్సరాలు)</label>
+              <input type="number" id="sipYears" class="form-control" value="5">
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero" style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8);">
+            <div class="result-hero-label" data-i18n="maturity_value">గడువు ముగిసిన తర్వాత మొత్తం</div>
+            <div class="result-hero-value" id="sipResTotal">₹2,47,459.00</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">మీరు పొదుపు చేసిన అసలు</span><span class="breakdown-val" id="sipResInvested">₹1,80,000.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">వచ్చిన అదనపు లాభం</span><span class="breakdown-val" id="sipResGain" style="color:var(--accent-emerald);">+ ₹67,459.00</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="sipSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="sipWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="sipShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Combine Harvester Calculator Detail View -->
+    <section class="view-container" id="view-harvester">
+      <div class="calc-header-nav">
+        <button class="btn-back">← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు</span></button>
+      </div>
+      <div class="calc-split-layout">
+        <div class="form-card">
+          <h2 class="form-section-title">🌾🚜 <span data-i18n="calc_harvester_title">పంట కోత మిషన్ లెక్క</span></h2>
+          <div class="mode-toggle">
+            <button class="mode-btn active" id="harvModeArea">విస్తీర్ణం ప్రకారం (By Area)</button>
+            <button class="mode-btn" id="harvModeTime">సమయం ప్రకారం (By Time)</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="machine_type">మిషన్ రకం (Machine Type)</label>
+              <select id="harvMachineType" class="form-control">
+                <option value="wheel">టైర్ల మిషన్ (Tyre / Wheel Harvester)</option>
+                <option value="track">చైన్ మిషన్ (Track / Chain Harvester - బురద పొలాలు)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Area Mode Inputs -->
+          <div id="harvAreaGroup" class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="acres">ఎకరాలు</label>
+              <input type="number" id="harvAcres" class="form-control" value="3">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="guntas">గుంటలు (40 = 1 ఎకరం)</label>
+              <input type="number" id="harvGuntas" class="form-control" value="0">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="rate_per_acre">ఎకరానికి కోత రేటు (₹)</label>
+              <input type="number" id="harvRateAcre" class="form-control" value="2800">
+            </div>
+          </div>
+
+          <!-- Time Mode Inputs -->
+          <div id="harvTimeGroup" class="form-grid" style="display:none;">
+            <div class="form-group">
+              <label class="form-label" data-i18n="start_time">ప్రారంభ సమయం (Start Time)</label>
+              <input type="time" id="harvStartTime" class="form-control" value="09:00">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="end_time">ముగింపు సమయం (End Time)</label>
+              <input type="time" id="harvEndTime" class="form-control" value="11:30">
+            </div>
+            <div class="form-group full-width">
+              <div id="harvTimeDurationBadge" style="background:var(--primary-ultralight); border:1.5px solid var(--primary-light); padding:0.65rem 1rem; border-radius:var(--radius-md); font-size:0.9rem; font-weight:700; color:var(--primary); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+                <span>⏱️ <span data-i18n="total_work_time">పని చేసిన సమయం</span>:</span>
+                <span id="harvCalcDurationText" style="color:var(--text-main); font-size:0.95rem;">2 గం. 30 నిమి. (2.50 గంటలు)</span>
+              </div>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="rate_per_hour">గంటకు రేటు (₹)</label>
+              <input type="number" id="harvRateHour" class="form-control" value="2400">
+            </div>
+          </div>
+
+          <!-- Financial Details -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" data-i18n="advance_paid">ఇచ్చిన అడ్వాన్స్ (₹)</label>
+              <input type="number" id="harvAdvance" class="form-control" value="1000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">అదనపు ఖర్చులు (₹)</label>
+              <input type="number" id="harvExtra" class="form-control" value="200">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" data-i18n="straw_cutter_charge">గడ్డి కట్టర్ / అదనపు ఛార్జ్ (₹)</label>
+              <input type="number" id="harvStraw" class="form-control" value="300">
+            </div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-hero" style="background: linear-gradient(135deg, #15803d, #b45309);">
+            <div class="result-hero-label" data-i18n="net_payable">చెల్లించవలసిన నికర మొత్తం</div>
+            <div class="result-hero-value" id="harvResNet">₹7,900.00</div>
+            <div id="harvResSub">3.000 ఎకరాలు</div>
+          </div>
+          <div class="breakdown-list">
+            <div class="breakdown-row"><span class="breakdown-label">మిషన్ రకం</span><span class="breakdown-val" id="harvResMachine">టైర్ల మిషన్</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">కోత పని</span><span class="breakdown-val" id="harvResWork">3.000 ఎకరాలు</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">ప్రాథమిక కోత అద్దె</span><span class="breakdown-val" id="harvResBase">₹8,400.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">గడ్డి కట్టర్ ఛార్జ్</span><span class="breakdown-val" id="harvResStraw">+ ₹300.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">అదనపు ఖర్చులు</span><span class="breakdown-val" id="harvResExtra">+ ₹200.00</span></div>
+            <div class="breakdown-row"><span class="breakdown-label">అడ్వాన్స్ మినహాయింపు</span><span class="breakdown-val" id="harvResAdv">- ₹1,000.00</span></div>
+          </div>
+          <div class="action-row">
+            <button class="btn-primary" id="harvSaveBtn">💾 <span data-i18n="save_history">భద్రపరచు</span></button>
+            <button class="btn-whatsapp" id="harvWhatsAppBtn">💬 WhatsApp</button>
+            <button class="btn-secondary" id="harvShareBtn">📤 <span data-i18n="share">షేర్</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Farmer Login Modal (Mobile Number & OTP) -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 data-i18n="farmer_login_title">🌾 రైతు లాగిన్ (Farmer Login)</h3>
+        <button class="btn-control" id="closeLoginModalBtn" style="border:none; font-size:1.2rem; cursor:pointer;">✕</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Step 1: Mobile Number Input -->
+        <div id="loginStepMobile" class="login-step">
+          <div class="login-welcome-banner">
+            <div class="login-banner-icon">🌾</div>
+            <div>
+              <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-bottom:0.25rem;">మన రైతుకు స్వాగతం!</h4>
+              <p style="font-size:0.83rem; color:var(--text-muted);" data-i18n="login_subtitle">మీ మొబైల్ నంబర్ నమోదు చేసి OTP ద్వారా క్షణాల్లో లాగిన్ అవ్వండి.</p>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:1.25rem;">
+            <label class="form-label" data-i18n="mobile_number">మొబైల్ నంబర్ (Mobile Number)</label>
+            <div class="phone-input-wrap">
+              <span class="phone-prefix-badge">🇮🇳 +91</span>
+              <input type="tel" id="loginMobileInput" class="form-control phone-input-field" placeholder="10 అంకెల మొబైల్ నంబర్" maxlength="10" autocomplete="tel">
+            </div>
+            <div class="login-input-error" id="mobileErrorMsg" style="display:none; color:var(--danger); font-size:0.8rem; font-weight:700; margin-top:0.4rem;">
+              ⚠️ దయచేసి సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.
+            </div>
+          </div>
+
+          <button class="btn-primary" id="sendOtpBtn" style="width:100%; padding:0.85rem; font-size:0.95rem; margin-top:1.25rem;">
+            📩 <span data-i18n="send_otp">OTP పంపండి (Send OTP)</span>
+          </button>
+        </div>
+
+        <!-- Step 2: OTP Verification -->
+        <div id="loginStepOtp" class="login-step" style="display:none;">
+          <div class="login-info-box">
+            <div style="font-size:0.85rem; color:var(--text-main);">
+              <span data-i18n="otp_sent_to">OTP పంపబడిన నంబర్:</span> <strong id="otpTargetPhoneDisplay">+91 98765 43210</strong>
+              <button id="editPhoneBtn" style="background:none; border:none; color:var(--primary); font-weight:800; cursor:pointer; text-decoration:underline; font-size:0.82rem; margin-left:0.4rem;" data-i18n="change">మార్చు</button>
+            </div>
+          </div>
+
+          <!-- Live Generated OTP Display Banner -->
+          <div class="demo-otp-card" id="demoOtpCard">
+            <div class="demo-otp-left">
+              <span class="demo-otp-tag">🔐 OTP:</span>
+              <span class="demo-otp-number" id="demoOtpNumber">4826</span>
+            </div>
+            <button class="btn-control" id="autoFillOtpBtn" style="font-size:0.75rem; padding:0.3rem 0.65rem; background:white; font-weight:700; border-color:var(--primary-light);">
+              ⚡ <span data-i18n="autofill_otp">ఆటో-ఫిల్</span>
+            </button>
+          </div>
+
+          <div class="form-group" style="margin-top:1.25rem;">
+            <label class="form-label" data-i18n="enter_otp">4 అంకెల OTP నమోదు చేయండి</label>
+            <div class="otp-digits-row">
+              <input type="tel" class="otp-digit-box" maxlength="1" id="otpBox1" autocomplete="one-time-code">
+              <input type="tel" class="otp-digit-box" maxlength="1" id="otpBox2">
+              <input type="tel" class="otp-digit-box" maxlength="1" id="otpBox3">
+              <input type="tel" class="otp-digit-box" maxlength="1" id="otpBox4">
+            </div>
+            <div class="login-input-error" id="otpErrorMsg" style="display:none; color:var(--danger); font-size:0.8rem; font-weight:700; margin-top:0.4rem; text-align:center;">
+              ⚠️ సరైన 4 అంకెల OTP ని నమోదు చేయండి.
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
+            <span style="font-size:0.8rem; color:var(--text-muted);" id="resendOtpCountdown">మళ్లీ పంపవచ్చు: <strong>25s</strong></span>
+            <button id="resendOtpBtn" style="background:none; border:none; color:var(--primary); font-weight:800; font-size:0.82rem; cursor:pointer;" disabled data-i18n="resend_otp">OTP మళ్లీ పంపండి</button>
+          </div>
+
+          <button class="btn-primary" id="verifyOtpBtn" style="width:100%; padding:0.85rem; font-size:0.95rem; margin-top:1.25rem;">
+            ✅ <span data-i18n="verify_and_login">ధృవీకరించి లాగిన్ అవ్వండి</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="history">లెక్కల చరిత్ర (History)</h3>
+        <button class="btn-control" id="closeHistoryBtn" style="border:none; font-size:1.2rem;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="historyListContainer">
+          <!-- Injected items -->
+        </div>
+      </div>
+      <div style="padding:1rem 1.5rem; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between;">
+        <button class="btn-control" id="clearAllHistoryBtn" style="color:var(--danger);" data-i18n="clear_history">మొత్తం తొలగించు</button>
+        <button class="btn-primary" id="doneHistoryBtn" style="padding:0.4rem 1.25rem;">సరే</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Options Modal -->
+  <div class="modal-overlay" id="shareModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="share_options">రసీదు షేరింగ్ ఎంపికలు</h3>
+        <button class="btn-control" id="closeShareModalBtn" style="border:none; font-size:1.2rem;">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Live Receipt Text Preview -->
+        <div style="font-size:0.8rem; font-weight:700; margin-bottom:0.4rem; color:var(--text-muted);" data-i18n="receipt_preview">రసీదు ప్రివ్యూ</div>
+        <div class="receipt-preview-box" id="shareReceiptPreview"></div>
+
+        <div class="share-options-grid">
+          <!-- 1. WhatsApp -->
+          <button class="share-opt-card" id="shareViaWhatsAppBtn">
+            <div class="share-opt-icon whatsapp">💬</div>
+            <div class="share-opt-info">
+              <h4 style="color:#1da851;">వాట్సాప్ (WhatsApp)</h4>
+              <p data-i18n="share_whatsapp_desc">రసీదు వివరాలను వాట్సాప్ ద్వారా రైతు లేదా డ్రైవర్ కు పంపండి</p>
+            </div>
+          </button>
+
+          <!-- 2. SMS / Text Message -->
+          <button class="share-opt-card" id="shareViaSMSBtn">
+            <div class="share-opt-icon sms">✉️</div>
+            <div class="share-opt-info">
+              <h4 style="color:#0284c7;">ఎస్.ఎం.ఎస్ (SMS Message)</h4>
+              <p data-i18n="share_sms_desc">టెక్స్ట్ మెసేజ్ ద్వారా రసీదు సారాంశం పంపండి</p>
+            </div>
+          </button>
+
+          <!-- 3. Copy to Clipboard -->
+          <button class="share-opt-card" id="shareViaCopyBtn">
+            <div class="share-opt-icon copy">📋</div>
+            <div class="share-opt-info">
+              <h4 style="color:#7c3aed;" data-i18n="copy_receipt">రసీదు కాపీ చేయి</h4>
+              <p data-i18n="copy_receipt_desc">రసీదును కాపీ చేసి ఎక్కడైనా పేస్ట్ చేసుకోండి</p>
+            </div>
+          </button>
+
+          <!-- 4. Other Apps (Native Share) -->
+          <button class="share-opt-card" id="shareViaOtherBtn">
+            <div class="share-opt-icon other">📤</div>
+            <div class="share-opt-info">
+              <h4 style="color:#0d9488;" data-i18n="share_other">ఇతర యాప్‌లు (More Apps)</h4>
+              <p data-i18n="share_other_desc">టెలిగ్రామ్, ఈమెయిల్, లేదా ఇతర యాప్స్ ద్వారా షేర్ చేయండి</p>
+            </div>
+          </button>
+
+          <!-- 5. Print Receipt -->
+          <button class="share-opt-card" id="shareViaPrintBtn">
+            <div class="share-opt-icon print">🖨️</div>
+            <div class="share-opt-info">
+              <h4 style="color:#d97706;" data-i18n="print_receipt">ప్రింట్ / పిడిఎఫ్</h4>
+              <p data-i18n="print_receipt_desc">కాగితం ప్రింట్ లేదా PDF గా భద్రపరుచుకోండి</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Left Slide-out Drawer Backdrop -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- Left Slide-out Options Drawer (All Tools, User Details, Help, Back) -->
+  <aside class="nav-slide-drawer" id="leftSlideDrawer">
+    <!-- Drawer Header with prominent Back Button -->
+    <div class="drawer-header">
+      <div class="drawer-header-brand">
+        <span class="drawer-brand-icon">🌾</span>
+        <div>
+          <div class="drawer-brand-title">మన రైతు</div>
+          <div class="drawer-brand-sub">రైతు కాలిక్యులేటర్</div>
+        </div>
+      </div>
+      <button class="btn-drawer-close" id="closeDrawerBtn" title="Back / Close">
+        ← <span data-i18n="back_btn">వెనుకకు</span>
+      </button>
+    </div>
+
+    <div class="drawer-scroll-body">
+      <!-- 1. User Details Card -->
+      <div class="drawer-card drawer-user-card" id="drawerUserCard">
+        <div class="drawer-user-meta-row">
+          <div class="drawer-avatar-badge" id="drawerAvatarBadge">👤</div>
+          <div class="drawer-user-texts">
+            <h4 id="drawerUserTitle" data-i18n="user_details">రైతు వివరాలు</h4>
+            <div class="drawer-user-phone" id="drawerUserPhone">లాగిన్ కాలేదు</div>
+          </div>
+        </div>
+        <div class="drawer-user-actions" style="margin-top:0.75rem;">
+          <button class="btn-primary" id="drawerAuthActionBtn" style="width:100%; padding:0.6rem; font-size:0.86rem;">
+            <span id="drawerAuthIcon">🔑</span> <span id="drawerAuthLabel" data-i18n="login">లాగిన్ అవ్వండి</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. All Tools Section -->
+      <div class="drawer-section">
+        <div class="drawer-section-heading">
+          <span class="sec-icon">🛠️</span>
+          <span data-i18n="all_tools">అన్ని సాధనాలు (All Tools)</span>
+        </div>
+        <div class="drawer-tools-grid">
+          <button class="drawer-nav-item" data-tool="tractor">
+            <span class="tool-emoji">🚜</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_tractor_title">ట్రాక్టర్ అద్దె లెక్క</strong>
+              <small>సమయం & మీటర్ రీడింగ్</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="harvester">
+            <span class="tool-emoji">🌾🚜</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_harvester_title">పంట కోత మిషన్ లెక్క</strong>
+              <small>సమయం & ఎకరాల ప్రకారం</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="land">
+            <span class="tool-emoji">📐</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_land_title">భూమి కొలతలు మార్పిడి</strong>
+              <small>ఎకరాలు, గుంటలు, సెంట్లు</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="jcb">
+            <span class="tool-emoji">🏗️</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_jcb_title">జేసీబీ & యంత్రాల అద్దె</strong>
+              <small>గంటలు లేదా రోజుల ప్రకారం</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="tractor-area">
+            <span class="tool-emoji">🌾</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_tractor_area_title">ట్రాక్టర్ విస్తీర్ణం లెక్క</strong>
+              <small>ఎకరానికి రేటు & గుంటలు</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="crop">
+            <span class="tool-emoji">🌾</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_crop_title">పంట విలువ & దిగుబడి</strong>
+              <small>బస్తాలు, తరుగు & క్వింటాళ్లు</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="bag-weight">
+            <span class="tool-emoji">⚖️</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_bag_weight_title">బస్తాల బరువు లెక్క</strong>
+              <small>మొత్తం బరువు & సగటు</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="interest">
+            <span class="tool-emoji">💰</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_interest_title">వడ్డీ లెక్క (గ్రామీణ వడ్డీ)</strong>
+              <small>నూటికి రూపాయలు & చక్రవడ్డీ</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="emi">
+            <span class="tool-emoji">🏦</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_emi_title">రుణం EMI లెక్క</strong>
+              <small>నెలవారీ వాయిదాల లెక్క</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+
+          <button class="drawer-nav-item" data-tool="sip">
+            <span class="tool-emoji">📈</span>
+            <div class="tool-desc">
+              <strong data-i18n="calc_sip_title">కిసాన్ పొదుపు / SIP</strong>
+              <small>భవిష్యత్తు రాబడి లెక్క</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. History, Theme & Language Options in Drawer -->
+      <div class="drawer-card">
+        <div class="drawer-section-heading" style="margin-bottom:0.5rem;">
+          <span>📋</span>
+          <span data-i18n="history">చరిత్ర & ఎంపికలు</span>
+        </div>
+        <div class="drawer-tools-grid">
+          <button class="drawer-nav-item" id="drawerHistoryBtn">
+            <span class="tool-emoji">📋</span>
+            <div class="tool-desc">
+              <strong data-i18n="history">లెక్కల చరిత్ర (History)</strong>
+              <small>గతంలో సేవ్ చేసిన లెక్కలు</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+          <button class="drawer-nav-item" id="drawerThemeBtn">
+            <span class="tool-emoji" id="drawerThemeIcon">🌙</span>
+            <div class="tool-desc">
+              <span>థీమ్ మార్చు (Dark/Light)</span>
+              <small>రంగుల మోడ్ మార్చండి</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+          <button class="drawer-nav-item" id="drawerLangBtn">
+            <span class="tool-emoji">🌐</span>
+            <div class="tool-desc">
+              <span>భాష (Language)</span>
+              <small id="drawerLangText">English / తెలుగు</small>
+            </div>
+            <span class="tool-arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Help & Guide Card -->
+      <div class="drawer-card drawer-help-box">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+          <span style="font-size:1.2rem;">❓</span>
+          <h4 style="font-size:0.95rem; font-weight:800; color:var(--text-main);" data-i18n="help_support">సహాయం & గైడ్ (Help)</h4>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.75rem;">యాప్ ఉపయోగం, ఆఫ్‌లైన్ మరియు వాట్సాప్ రసీదుల సమాచారం చూడండి.</p>
+        <button class="btn-control" id="drawerOpenHelpBtn" style="width:100%; justify-content:center; font-weight:700;">
+          📖 <span data-i18n="view_help_guide">సహాయం గైడ్ చదవండి</span>
+        </button>
+      </div>
+
+      <!-- 5. Drawer Bottom Back Button -->
+      <div style="padding: 1.25rem 0 2rem 0;">
+        <button class="drawer-bottom-back-action" id="drawerBottomBackBtn">
+          ← <span data-i18n="back_to_home">ముఖ్య పేజీకి వెళ్లు (Back)</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Farmer Help & Guide Modal -->
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal-card" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 data-i18n="help_modal_title">❓ రైతు సహాయ కేంద్రం (Help & Guide)</h3>
+        <button class="btn-control" id="closeHelpModalBtn" style="border:none; font-size:1.2rem; cursor:pointer;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="help-card-block">
+          <h4>🚜 1. ట్రాక్టర్ & హార్వెస్టర్ లెక్కలు (Tractor & Harvester)</h4>
+          <p>• ప్రారంభ సమయం మరియు ముగింపు సమయం నమోదు చేయగానే ఆటోమేటిక్‌గా ఖచ్చితమైన పని సమయం లెక్కించబడుతుంది.<br>• అడ్వాన్స్ మరియు డీజిల్ ఖర్చులను సర్దుబాటు చేసి నికర చెల్లింపును చూపిస్తుంది.</p>
+        </div>
+        <div class="help-card-block">
+          <h4>📐 2. భూమి కొలతలు మార్పిడి (Land Measurement)</h4>
+          <p>• ఎకరాలు, గుంటలు (40 గుంటలు = 1 ఎకరం), సెంట్లు (100 సెంట్లు = 1 ఎకరం), చదరపు గజాలు (Gaj) మరియు అడుగులలోకి సులభంగా మార్చవచ్చు.<br>• పొడవు × వెడల్పు నమోదు చేసి నేరుగా విస్తీర్ణం లెక్కించవచ్చు.</p>
+        </div>
+        <div class="help-card-block">
+          <h4>💰 3. గ్రామీణ వడ్డీ లెక్క (Village Rupee Interest)</h4>
+          <p>• నూటికి ₹1, ₹1.50, ₹2, ₹3 రూపాయల నెలకు వడ్డీని సంవత్సరాలు, నెలలు లేదా క్యాలెండర్ తేదీల ప్రకారం లెక్కించవచ్చు.</p>
+        </div>
+        <div class="help-card-block">
+          <h4>📱 4. 100% ఆఫ్‌లైన్ ఉపయోగం (Works Without Internet)</h4>
+          <p>• ఈ వెబ్‌సైట్‌ను మీ మొబైల్ బ్రౌజర్‌లో "Add to Home Screen" చేస్తే ఇంటర్నెట్ లేకపోయినా పొలాల్లో ఆఫ్‌లైన్‌లో వాడుకోవచ్చు.</p>
+        </div>
+        <div class="help-card-block">
+          <h4>💬 5. వాట్సాప్ మరియు ప్రింట్ రసీదులు (WhatsApp Receipts)</h4>
+          <p>• ప్రతి లెక్క తర్వాత "WhatsApp" లేదా "షేర్" బటన్ నొక్కి రైతులు లేదా డ్రైవర్లకు పూర్తి బిల్లు వివరాలు ఒక్క క్లిక్‌తో పంపవచ్చు.</p>
+        </div>
+      </div>
+      <div style="padding:1rem 1.5rem; border-top:1px solid var(--border-subtle); text-align:right;">
+        <button class="btn-primary" id="doneHelpBtn" style="padding:0.45rem 1.5rem;">సరే (Done)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Scripts -->
+  <script src="./js/translations.js?v=3.0"></script>
+  <script src="./js/calculators.js?v=3.0"></script>
+  <script src="./js/history.js?v=3.0"></script>
+  <script src="./js/app.js?v=3.0"></script>
+</body>
+</html>

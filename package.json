@@ -1,0 +1,27 @@
+{
+  "name": "mana-rythu-farmer-calculator",
+  "version": "1.0.0",
+  "description": "Smart, practical agricultural & financial calculator for Indian farmers",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "deploy": "npx --yes netlify-cli deploy --prod --dir . --site beautiful-cucurucho-6efc01",
+    "watch": "node watch-deploy.js"
+  },
+  "keywords": [
+    "farmer",
+    "agriculture",
+    "calculator",
+    "telugu",
+    "pwa"
+  ],
+  "author": "Mana Rythu",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/core": "^8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0"
+  }
+}
